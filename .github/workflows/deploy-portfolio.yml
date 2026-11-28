@@ -1,0 +1,38 @@
+name: Deploy portfolio site
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/deploy-portfolio.yml
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download built portfolio
+        run: |
+          mkdir site
+          curl -L https://zhouzhifan.netlify.app/github-pages-site.zip -o site.zip
+          unzip -q site.zip -d site
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
