@@ -1,0 +1,32 @@
+name: Import portfolio source
+
+on:
+  push:
+    paths:
+      - ".github/workflows/import-source.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-source:
+    if: ${{ hashFiles('zhouzhifan-source-small.zip') != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract source archive
+        run: |
+          unzip -q zhouzhifan-source-small.zip -d .imported
+          cp -R .imported/. .
+          rm -rf .imported zhouzhifan-source-small.zip
+
+      - name: Commit imported source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import complete portfolio source" || echo "Nothing to commit"
+          git push
