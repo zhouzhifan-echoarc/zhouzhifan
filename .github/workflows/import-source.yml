@@ -11,7 +11,6 @@ permissions:
 
 jobs:
   import-source:
-    if: ${{ hashFiles('zhouzhifan-source-small.zip') != '' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
